@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bryonpav songs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: Arial, sans-serif;
+      color: #000000;
+    }
+    body {
+      padding: 12px;
+    }
+    .wrap {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      position: relative;
+      padding-top: 46px;
+      padding-bottom: 150px;
+      text-align: center;
+    }
+    .brand-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: inline-block;
+      color: #000000;
+      font-family: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", "Chalkboard", cursive;
+      font-size: 32px;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1;
+      z-index: 10;
+      transition: transform 140ms ease;
+      transform-origin: center center;
+      text-shadow:
+        -1px -1px 0 #ffffff,
+         1px -1px 0 #ffffff,
+        -1px  1px 0 #ffffff,
+         1px  1px 0 #ffffff,
+         0px -1px 0 #ffffff,
+         0px  1px 0 #ffffff,
+        -1px  0px 0 #ffffff,
+         1px  0px 0 #ffffff;
+      -webkit-text-stroke: 0.2px rgba(255,255,255,0.65);
+    }
+    .brand-link:hover {
+      transform: scale(1.06);
+    }
+    .audio-hidden {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .album-title {
+      margin: 8px 0 14px;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .album-cover {
+      display: block;
+      width: min(360px, calc(100vw - 48px));
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      margin: 0 auto 22px;
+      border-radius: 18px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.14);
+      background: #eeeeee;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      transform-origin: center center;
+    }
+    .album-cover:hover,
+    .album-cover:focus-visible {
+      transform: scale(1.06);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.16);
+      outline: none;
+    }
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      width: min(460px, 100%);
+      margin: 0 auto;
+      padding-bottom: 10px;
+    }
+    .track-button {
+      display: inline-block;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #000000;
+      font-size: 24px;
+      line-height: 1.2;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: transform 140ms ease, color 140ms ease;
+      transform-origin: center center;
+    }
+    .track-button:hover,
+    .track-button:focus-visible {
+      transform: scale(1.06);
+      color: #1a57d6;
+      outline: none;
+    }
+    .track-button.active {
+      color: #1a57d6;
+      font-weight: 700;
+    }
+    .singles-section {
+      display: block;
+      width: min(760px, 100%);
+      margin: 32px auto 0;
+      text-align: center;
+    }
+    .singles-title {
+      margin: 0 0 14px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .singles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 18px;
+      width: min(620px, 100%);
+      margin: 0 auto;
+    }
+    .single-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: min(240px, 100%);
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 140ms ease;
+      transform-origin: center center;
+      border-radius: 18px;
+    }
+    .single-card:hover,
+    .single-card:focus-visible {
+      transform: scale(1.06);
+      outline: none;
+    }
+    .single-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #efefef;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      transition: box-shadow 140ms ease;
+      pointer-events: none;
+    }
+    .single-card:hover .single-image,
+    .single-card:focus-visible .single-image {
+      box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+    }
+    .single-card .track-button {
+      width: 100%;
+      padding: 4px 8px 0;
+      font-size: 22px;
+      pointer-events: none;
+    }
+    .single-card:hover .track-button,
+    .single-card:focus-visible .track-button {
+      transform: none;
+      color: #1a57d6;
+      outline: none;
+    }
+    .player-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 50;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid #dcdcdc;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 10px 12px 12px;
+    }
+    .player-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+    .left-group,
+    .controls,
+    .right-group {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .controls {
+      justify-content: center;
+      gap: 10px;
+    }
+    .right-group {
+      justify-content: flex-end;
+    }
+    .control-btn {
+      border: 1px solid #d9d9d9;
+      background: #fafafa;
+      color: #000000;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 999px;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 12px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .control-btn:hover,
+    .control-btn:focus-visible {
+      background: #f1f1f1;
+      border-color: #bdbdbd;
+      outline: none;
+      transform: scale(1.03);
+    }
+    .bar-cover {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #eeeeee;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .song-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      margin-left: 10px;
+    }
+    .skip-icon {
+      position: relative;
+      display: inline-block;
+      width: 18px;
+      height: 16px;
+    }
+    .skip-icon::before,
+    .skip-icon::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-top: 2px solid #000000;
+      border-right: 2px solid #000000;
+      transform-origin: center center;
+      margin-top: -4.5px;
+    }
+    .skip-icon.right::before {
+      right: 8px;
+      transform: rotate(45deg);
+    }
+    .skip-icon.right::after {
+      right: 2px;
+      transform: rotate(45deg);
+    }
+    .skip-icon.left::before {
+      left: 8px;
+      transform: rotate(-135deg);
+    }
+    .skip-icon.left::after {
+      left: 2px;
+      transform: rotate(-135deg);
+    }
+    .song-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-author {
+      font-size: 13px;
+      color: #555555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-link {
+      color: #1a57d6;
+      text-decoration: none;
+      font-size: 14px;
+      white-space: nowrap;
+      padding-left: 4px;
+    }
+    .song-link:hover,
+    .song-link:focus-visible {
+      text-decoration: underline;
+      outline: 2px solid #2f6fed;
+      outline-offset: 2px;
+    }
+    .progress-wrap {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 8px;
+    }
+    .time-text {
+      font-size: 13px;
+      color: #555555;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .progress {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      height: 6px;
+      background: #e4e4e4;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .progress::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2f6fed;
+      border: none;
+    }
+    .progress::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2f6fed;
+      border: none;
+    }
+    @media (max-width: 560px) {
+      body { padding: 10px; }
+      .wrap {
+        padding-top: 40px;
+        padding-bottom: 168px;
+      }
+      .brand-link { font-size: 28px; }
+      .album-title { font-size: 28px; }
+      .track-button { font-size: 20px; }
+      .singles-title { font-size: 24px; }
+      .singles-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        width: min(280px, 100%);
+      }
+      .single-card {
+        width: min(260px, 100%);
+      }
+      .single-card .track-button {
+        font-size: 20px;
+      }
+      .player-bar {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        padding: 10px;
+        border-radius: 16px;
+      }
+      .player-inner {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .left-group,
+      .controls,
+      .right-group {
+        justify-content: center;
+      }
+      .left-group {
+        width: 100%;
+      }
+      .right-group {
+        width: 100%;
+      }
+      .song-link {
+        padding-left: 0;
+        margin-top: 0;
+      }
+      .bar-cover {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+      }
+      .song-title { font-size: 14px; }
+      .song-author,
+      .song-link,
+      .time-text { font-size: 12px; }
+      .control-btn {
+        height: 40px;
+        min-width: 40px;
+        padding: 0 10px;
+      }
+      .progress-wrap {
+        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="brand-link" href="https://bryonpav.github.io/home/">bryonpav</a>
+
+    <audio id="audio" class="audio-hidden" preload="metadata" playsinline autoplay></audio>
+
+    <div class="album-title">Keyhole</div>
+    <img id="albumCover" class="album-cover" src="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg" alt="Keyhole cover" />
+
+    <div class="track-list" id="trackList">
+      <button class="track-button" type="button" data-title="Craniotomy" data-author="bryonpav" data-id="687b484c-036c-4a07-b401-2812d080f697" data-share="https://suno.com/s/BHc4CWvV7P9x0Xbg" data-audio="https://cdn1.suno.ai/687b484c-036c-4a07-b401-2812d080f697.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Craniotomy</button>
+      <button class="track-button" type="button" data-title="Echoes the Abyss" data-author="bryonpav" data-id="12235051-eee1-4929-a08f-b383f8b93635" data-share="https://suno.com/s/29puYmFPGi8Gm9Pw" data-audio="https://cdn1.suno.ai/12235051-eee1-4929-a08f-b383f8b93635.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Echoes the Abyss</button>
+      <button class="track-button" type="button" data-title="Drill Me" data-author="bryonpav" data-id="95dbbd90-0bec-4494-80be-9270ebf8416a" data-share="https://suno.com/s/1pN7OxDbveqh0Ldi" data-audio="https://cdn1.suno.ai/95dbbd90-0bec-4494-80be-9270ebf8416a.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Drill Me</button>
+      <button class="track-button" type="button" data-title="Trapped Inside the Unit Sphere" data-author="bryonpav" data-id="f4e5dbc0-dec5-4a95-9f81-eb5393ea1033" data-share="https://suno.com/s/ATJRIc1Ltpjnet1T" data-audio="https://cdn1.suno.ai/f4e5dbc0-dec5-4a95-9f81-eb5393ea1033.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Trapped Inside the Unit Sphere</button>
+      <button class="track-button" type="button" data-title="I Would Never Know" data-author="bryonpav" data-id="b07e5ca9-5454-4282-925a-b06814cbf183" data-share="https://suno.com/s/3BsBHPSJI8HUadIw" data-audio="https://cdn1.suno.ai/b07e5ca9-5454-4282-925a-b06814cbf183.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">I Would Never Know</button>
+      <button class="track-button" type="button" data-title="The Law of Correspondence" data-author="bryonpav" data-id="1f120f76-40d0-471a-ae38-887bae957536" data-share="https://suno.com/s/g3slzxF4puil9DRa" data-audio="https://cdn1.suno.ai/1f120f76-40d0-471a-ae38-887bae957536.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">The Law of Correspondence</button>
+      <button class="track-button" type="button" data-title="Gamemaker" data-author="bryonpav" data-id="43d91979-7ebe-4062-9442-57b379e283f2" data-share="https://suno.com/s/izdA4f3Z7g1HnOjE" data-audio="https://cdn1.suno.ai/43d91979-7ebe-4062-9442-57b379e283f2.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Gamemaker</button>
+      <button class="track-button" type="button" data-title="Gravity Works Fine Without Me" data-author="bryonpav" data-id="6e38a961-acc6-4996-99d9-75ea8bb6dc8f" data-share="https://suno.com/s/0Nrmjb12b4eTv3x9" data-audio="https://cdn1.suno.ai/6e38a961-acc6-4996-99d9-75ea8bb6dc8f.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Gravity Works Fine Without Me</button>
+      <button class="track-button" type="button" data-title="The Missing Key" data-author="bryonpav" data-id="f266b589-b3e7-44e1-91c7-31c03b08409b" data-share="https://suno.com/s/JBe0xoYvUhbZ6hMl" data-audio="https://cdn1.suno.ai/f266b589-b3e7-44e1-91c7-31c03b08409b.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">The Missing Key</button>
+      <button class="track-button" type="button" data-title="Illusions End" data-author="bryonpav" data-id="5cc46899-b996-4f0c-9536-8caea1b5d81a" data-share="https://suno.com/s/fCWOPmN2vWaYUeIj" data-audio="https://cdn1.suno.ai/5cc46899-b996-4f0c-9536-8caea1b5d81a.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Illusions End</button>
+      <button class="track-button" type="button" data-title="Phantom Relief" data-author="bryonpav" data-id="9b2a6dc8-fe42-4805-b3c0-cdb9439498cf" data-share="https://suno.com/s/WYJRkKQm2zLdseOO" data-audio="https://cdn1.suno.ai/9b2a6dc8-fe42-4805-b3c0-cdb9439498cf.mp3" data-image="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg">Phantom Relief</button>
+    </div>
+
+
+    <div class="singles-section">
+      <div class="singles-title">Singles</div>
+      <div class="singles-grid">
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/cb7ea0e3-0160-462c-97bd-58a0a202f405.jpeg" alt="Seaside Heights cover" data-artwork-audio="https://cdn1.suno.ai/cb7ea0e3-0160-462c-97bd-58a0a202f405.mp3" data-track-id="cb7ea0e3-0160-462c-97bd-58a0a202f405" data-share="https://suno.com/s/C0dgbXruIIOJ7gK4" loading="lazy" />
+          <button class="track-button" type="button" data-title="Seaside Heights" data-author="bryonpav" data-id="cb7ea0e3-0160-462c-97bd-58a0a202f405" data-share="https://suno.com/s/C0dgbXruIIOJ7gK4" data-audio="https://cdn1.suno.ai/cb7ea0e3-0160-462c-97bd-58a0a202f405.mp3" data-image="https://cdn2.suno.ai/cb7ea0e3-0160-462c-97bd-58a0a202f405.jpeg">Seaside Heights</button>
+        </div>
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/19003519-3dbc-4408-9652-17760b2a69a9.jpeg" alt="A Place for Me cover" data-artwork-audio="https://cdn1.suno.ai/19003519-3dbc-4408-9652-17760b2a69a9.mp3" data-track-id="19003519-3dbc-4408-9652-17760b2a69a9" data-share="https://suno.com/s/rBxSH9ilBAL28a8X" loading="lazy" />
+          <button class="track-button" type="button" data-title="A Place for Me" data-author="bryonpav" data-id="19003519-3dbc-4408-9652-17760b2a69a9" data-share="https://suno.com/s/rBxSH9ilBAL28a8X" data-audio="https://cdn1.suno.ai/19003519-3dbc-4408-9652-17760b2a69a9.mp3" data-image="https://cdn2.suno.ai/19003519-3dbc-4408-9652-17760b2a69a9.jpeg">A Place for Me</button>
+        </div>
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/1637b271-b32e-4e35-b2e8-74ab3c2b221f.jpeg" alt="Escape the Digital cover" data-artwork-audio="https://cdn1.suno.ai/1637b271-b32e-4e35-b2e8-74ab3c2b221f.mp3" data-track-id="1637b271-b32e-4e35-b2e8-74ab3c2b221f" data-share="https://suno.com/s/pk3LgRa3vrsXFRpk" loading="lazy" />
+          <button class="track-button" type="button" data-title="Escape the Digital" data-author="bryonpav" data-id="1637b271-b32e-4e35-b2e8-74ab3c2b221f" data-share="https://suno.com/s/pk3LgRa3vrsXFRpk" data-audio="https://cdn1.suno.ai/1637b271-b32e-4e35-b2e8-74ab3c2b221f.mp3" data-image="https://cdn2.suno.ai/1637b271-b32e-4e35-b2e8-74ab3c2b221f.jpeg">Escape the Digital</button>
+        </div>
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/86efe1ab-3db2-427b-8fe9-d748fc1a408d.jpeg" alt="Small in Wonderland cover" data-artwork-audio="https://cdn1.suno.ai/86efe1ab-3db2-427b-8fe9-d748fc1a408d.mp3" data-track-id="86efe1ab-3db2-427b-8fe9-d748fc1a408d" data-share="https://suno.com/s/f8TQoEXW46YYzmYd" loading="lazy" />
+          <button class="track-button" type="button" data-title="Small in Wonderland" data-author="bryonpav" data-id="86efe1ab-3db2-427b-8fe9-d748fc1a408d" data-share="https://suno.com/s/f8TQoEXW46YYzmYd" data-audio="https://cdn1.suno.ai/86efe1ab-3db2-427b-8fe9-d748fc1a408d.mp3" data-image="https://cdn2.suno.ai/86efe1ab-3db2-427b-8fe9-d748fc1a408d.jpeg">Small in Wonderland</button>
+        </div>
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/e51604f2-b272-45a6-a120-d8293bd48df2.jpeg" alt="Plumbuses cover" data-artwork-audio="https://cdn1.suno.ai/0fe52f86-6da7-40cd-a641-aa9c772f6bdc.mp3" data-track-id="0fe52f86-6da7-40cd-a641-aa9c772f6bdc" data-share="https://suno.com/s/uapmn1SWCoWqwDij" loading="lazy" />
+          <button class="track-button" type="button" data-title="Plumbuses" data-author="bryonpav" data-id="0fe52f86-6da7-40cd-a641-aa9c772f6bdc" data-share="https://suno.com/s/uapmn1SWCoWqwDij" data-audio="https://cdn1.suno.ai/0fe52f86-6da7-40cd-a641-aa9c772f6bdc.mp3" data-image="https://cdn2.suno.ai/e51604f2-b272-45a6-a120-d8293bd48df2.jpeg">Plumbuses</button>
+        </div>
+        <div class="single-card">
+          <img class="single-image" src="https://cdn2.suno.ai/f6c72b21-abbb-43df-b1b1-46f4b75578db.jpeg" alt="Inspire cover" data-artwork-audio="https://cdn1.suno.ai/f6c72b21-abbb-43df-b1b1-46f4b75578db.mp3" data-track-id="f6c72b21-abbb-43df-b1b1-46f4b75578db" data-share="https://suno.com/s/5b8Mwr2TJm5NDPgV" loading="lazy" />
+          <button class="track-button" type="button" data-title="Inspire" data-author="bryonpav" data-id="f6c72b21-abbb-43df-b1b1-46f4b75578db" data-share="https://suno.com/s/5b8Mwr2TJm5NDPgV" data-audio="https://cdn1.suno.ai/f6c72b21-abbb-43df-b1b1-46f4b75578db.mp3" data-image="https://cdn2.suno.ai/f6c72b21-abbb-43df-b1b1-46f4b75578db.jpeg">Inspire</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="player-bar" aria-label="Music player">
+    <div class="player-inner">
+      <div class="left-group">
+        <img id="barCover" class="bar-cover" src="https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg" alt="Current song cover" />
+        <div class="song-meta">
+          <div id="songTitle" class="song-title">Craniotomy</div>
+          <div id="songAuthor" class="song-author">bryonpav</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="prevBtn" class="control-btn" type="button" aria-label="Previous or restart"><span class="skip-icon left" aria-hidden="true"></span></button>
+        <button id="playPauseBtn" class="control-btn" type="button" aria-label="Play or pause">❚❚</button>
+        <button id="nextBtn" class="control-btn" type="button" aria-label="Next song"><span class="skip-icon right" aria-hidden="true"></span></button>
+      </div>
+      <div class="right-group">
+        <a id="songLink" class="song-link" href="https://suno.com/s/BHc4CWvV7P9x0Xbg" target="_blank" rel="noopener noreferrer">Open on Suno</a>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div id="elapsedTime" class="time-text">0:00</div>
+      <input id="progress" class="progress" type="range" min="0" max="1" step="0.001" value="0" aria-label="Song progress" />
+      <div id="totalTime" class="time-text">0:00</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const audio = document.getElementById('audio');
+      const albumTrackButtons = Array.from(document.querySelectorAll('.track-list .track-button'));
+      const singleTrackButtons = Array.from(document.querySelectorAll('.singles-grid .track-button'));
+      const trackButtons = [...albumTrackButtons, ...singleTrackButtons];
+      const albumCover = document.getElementById('albumCover');
+      const barCover = document.getElementById('barCover');
+      const songTitle = document.getElementById('songTitle');
+      const songAuthor = document.getElementById('songAuthor');
+      const songLink = document.getElementById('songLink');
+      const prevBtn = document.getElementById('prevBtn');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const progress = document.getElementById('progress');
+      const elapsedTime = document.getElementById('elapsedTime');
+      const totalTime = document.getElementById('totalTime');
+      const singleImages = Array.from(document.querySelectorAll('.single-image[data-artwork-audio]'));
+      const singleCards = Array.from(document.querySelectorAll('.single-card'));
+      const craniotomyTrackId = '687b484c-036c-4a07-b401-2812d080f697';
+
+      const tracks = trackButtons.map((button, index) => ({
+        index,
+        title: button.dataset.title,
+        author: button.dataset.author,
+        id: button.dataset.id,
+        share: button.dataset.share,
+        audio: button.dataset.audio,
+        image: button.dataset.image,
+        button
+      }));
+
+      function readSynchsafeInt(view, offset) {
+        return ((view.getUint8(offset) & 0x7f) << 21) |
+               ((view.getUint8(offset + 1) & 0x7f) << 14) |
+               ((view.getUint8(offset + 2) & 0x7f) << 7) |
+               (view.getUint8(offset + 3) & 0x7f);
+      }
+
+      function decodeLatin1(view, start, end) {
+        let out = '';
+        for (let i = start; i < end; i += 1) out += String.fromCharCode(view.getUint8(i));
+        return out;
+      }
+
+      function extractArtworkUrl(buffer) {
+        const view = new DataView(buffer);
+        if (buffer.byteLength < 10 || decodeLatin1(view, 0, 3) !== 'ID3') return null;
+        const version = view.getUint8(3);
+        const tagSize = readSynchsafeInt(view, 6);
+        let offset = 10;
+        const limit = Math.min(buffer.byteLength, 10 + tagSize);
+
+        while (offset + 10 <= limit) {
+          const frameId = decodeLatin1(view, offset, offset + 4);
+          if (!frameId.trim()) break;
+          const frameSize = version === 4 ? readSynchsafeInt(view, offset + 4) : view.getUint32(offset + 4);
+          if (!frameSize || offset + 10 + frameSize > limit) break;
+          if (frameId === 'APIC') {
+            const frameStart = offset + 10;
+            let pos = frameStart + 1;
+            let mimeEnd = pos;
+            while (mimeEnd < frameStart + frameSize && view.getUint8(mimeEnd) !== 0) mimeEnd += 1;
+            const mime = decodeLatin1(view, pos, mimeEnd) || 'image/jpeg';
+            pos = mimeEnd + 1;
+            pos += 1;
+            const encoding = view.getUint8(frameStart);
+            if (encoding === 0 || encoding === 3) {
+              while (pos < frameStart + frameSize && view.getUint8(pos) !== 0) pos += 1;
+              pos += 1;
+            } else {
+              while (pos + 1 < frameStart + frameSize && !(view.getUint8(pos) === 0 && view.getUint8(pos + 1) === 0)) pos += 2;
+              pos += 2;
+            }
+            if (pos >= frameStart + frameSize) return null;
+            const bytes = new Uint8Array(buffer, pos, frameStart + frameSize - pos);
+            return URL.createObjectURL(new Blob([bytes], { type: mime }));
+          }
+          offset += 10 + frameSize;
+        }
+        return null;
+      }
+
+      function setResolvedArtwork(img, artworkUrl) {
+        if (!artworkUrl) return;
+        img.src = artworkUrl;
+        img.style.background = 'transparent';
+        const button = document.querySelector('.track-button[data-id="' + img.dataset.trackId + '"]');
+        if (button) button.dataset.image = artworkUrl;
+        const currentTrackId = audio.getAttribute('data-track-id');
+        if (currentTrackId === img.dataset.trackId) {
+          barCover.src = artworkUrl;
+        }
+      }
+
+      function tryImageUrl(url) {
+        return new Promise((resolve) => {
+          if (!url) {
+            resolve(null);
+            return;
+          }
+          const probe = new Image();
+          probe.referrerPolicy = 'no-referrer';
+          probe.onload = () => resolve(url);
+          probe.onerror = () => resolve(null);
+          probe.src = url;
+        });
+      }
+
+      async function fetchText(url) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) return null;
+          return await response.text();
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function extractArtworkFromText(text) {
+        if (!text) return null;
+        const metaMatch = text.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)/i) ||
+                          text.match(/(?:Image:|!\[[^\]]*\]\()\s*(https:\/\/cdn2\.suno\.ai\/[^\s)"'<>]+\.(?:jpeg|jpg|png))/i) ||
+                          text.match(/(https:\/\/cdn2\.suno\.ai\/[^\s"'<>]+\.(?:jpeg|jpg|png))/i);
+        return metaMatch ? metaMatch[1] : null;
+      }
+
+      async function fetchArtworkFromShare(track) {
+        const shareCode = (track.share || '').split('/').pop();
+        const urls = [
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(track.share),
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://suno.com/song/' + track.id + '?sh=' + shareCode),
+          'https://r.jina.ai/http://' + track.share.replace(/^https?:\/\//, ''),
+          'https://r.jina.ai/http://suno.com/song/' + track.id + '?sh=' + shareCode
+        ];
+        for (const url of urls) {
+          const text = await fetchText(url);
+          const artworkUrl = extractArtworkFromText(text);
+          if (artworkUrl) return artworkUrl;
+        }
+        return null;
+      }
+
+      async function fetchArtworkFromAudioProxy(track) {
+        const proxyUrls = [
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(track.audio),
+          'https://corsproxy.io/?' + encodeURIComponent(track.audio)
+        ];
+        for (const url of proxyUrls) {
+          try {
+            const response = await fetch(url);
+            if (!response.ok) continue;
+            const buffer = await response.arrayBuffer();
+            const artworkUrl = extractArtworkUrl(buffer);
+            if (artworkUrl) return artworkUrl;
+          } catch (error) {
+          }
+        }
+        return null;
+      }
+
+      async function hydrateSingleArtworkForImage(img) {
+        const button = document.querySelector('.track-button[data-id="' + img.dataset.trackId + '"]');
+        if (!button) return;
+        const track = {
+          id: button.dataset.id,
+          share: button.dataset.share,
+          audio: button.dataset.audio,
+          image: button.dataset.image
+        };
+
+        const directCandidates = [
+          track.image,
+          'https://cdn2.suno.ai/' + track.id + '.jpeg',
+          'https://cdn2.suno.ai/image_' + track.id + '.jpeg'
+        ];
+
+        for (const candidate of directCandidates) {
+          const okUrl = await tryImageUrl(candidate);
+          if (okUrl) {
+            setResolvedArtwork(img, okUrl);
+            return;
+          }
+        }
+
+        const shareArtwork = await fetchArtworkFromShare(track);
+        if (shareArtwork) {
+          const okUrl = await tryImageUrl(shareArtwork);
+          if (okUrl) {
+            setResolvedArtwork(img, okUrl);
+            return;
+          }
+        }
+
+        const proxiedArtwork = await fetchArtworkFromAudioProxy(track);
+        if (proxiedArtwork) {
+          setResolvedArtwork(img, proxiedArtwork);
+        }
+      }
+
+      function hydrateSingleArtwork() {
+        singleImages.forEach((img) => {
+          img.style.background = '#efefef';
+          img.onerror = () => {
+            img.onerror = null;
+            hydrateSingleArtworkForImage(img);
+          };
+          hydrateSingleArtworkForImage(img);
+        });
+      }
+
+      let currentIndex = 0;
+      let isScrubbing = false;
+      let pendingAutoplayTrackId = null;
+      audio.loop = false;
+
+      function normalizeIndex(index) {
+        return ((index % tracks.length) + tracks.length) % tracks.length;
+      }
+
+      function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return mins + ':' + String(secs).padStart(2, '0');
+      }
+
+      function updatePlayPauseButton() {
+        playPauseBtn.textContent = audio.paused ? '▶' : '❚❚';
+      }
+
+      function updateUi() {
+        const track = tracks[currentIndex];
+        const trackImage = track.button.dataset.image || track.image;
+        track.image = trackImage;
+        trackButtons.forEach((button, i) => button.classList.toggle('active', i === currentIndex));
+        albumCover.src = 'https://cdn2.suno.ai/57c7fed4-e529-46c9-b126-184d2ca6fa60.jpeg';
+        albumCover.alt = 'Craniotomy cover';
+        barCover.src = trackImage;
+        barCover.alt = track.title + ' cover';
+        songTitle.textContent = track.title;
+        songAuthor.textContent = track.author;
+        songLink.href = track.share;
+        document.title = track.title + ' | bryonpav songs';
+      }
+
+      function playCurrent() {
+        pendingAutoplayTrackId = null;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            updatePlayPauseButton();
+          });
+        }
+      }
+
+      function loadTrack(index, shouldPlay) {
+        currentIndex = normalizeIndex(index);
+        const track = tracks[currentIndex];
+        const isSameTrack = audio.getAttribute('data-track-id') === track.id;
+        updateUi();
+        if (!isSameTrack) {
+          audio.src = track.audio;
+          audio.setAttribute('data-track-id', track.id);
+          audio.load();
+        }
+        progress.value = '0';
+        elapsedTime.textContent = '0:00';
+        totalTime.textContent = formatTime(audio.duration || 0);
+        if (shouldPlay) {
+          pendingAutoplayTrackId = track.id;
+          playCurrent();
+        } else {
+          pendingAutoplayTrackId = null;
+          updatePlayPauseButton();
+        }
+      }
+
+      function nextTrack() {
+        const nextIndex = currentIndex >= tracks.length - 1 ? 0 : currentIndex + 1;
+        loadTrack(nextIndex, true);
+      }
+
+      function loadTrackByTrackId(trackId, shouldPlay) {
+        const trackIndex = tracks.findIndex((track) => track.id === trackId);
+        if (trackIndex !== -1) {
+          loadTrack(trackIndex, shouldPlay);
+        }
+      }
+
+      function previousOrRestart() {
+        if (audio.currentTime > 3) {
+          audio.currentTime = 0;
+          playCurrent();
+        } else {
+          const previousIndex = currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1;
+          loadTrack(previousIndex, true);
+        }
+      }
+
+      trackButtons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          loadTrack(index, true);
+        });
+      });
+
+      albumCover.tabIndex = 0;
+      albumCover.setAttribute('role', 'button');
+      albumCover.addEventListener('click', () => {
+        loadTrackByTrackId(craniotomyTrackId, true);
+      });
+      albumCover.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          loadTrackByTrackId(craniotomyTrackId, true);
+        }
+      });
+
+      singleCards.forEach((card) => {
+        const button = card.querySelector('.track-button');
+        if (!button) return;
+        const trackId = button.dataset.id;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', button.dataset.title);
+        card.addEventListener('click', () => {
+          loadTrackByTrackId(trackId, true);
+        });
+        card.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            loadTrackByTrackId(trackId, true);
+          }
+        });
+      });
+
+      nextBtn.addEventListener('click', nextTrack);
+      prevBtn.addEventListener('click', previousOrRestart);
+      playPauseBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          playCurrent();
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('canplay', () => {
+        const currentTrackId = audio.getAttribute('data-track-id');
+        if (pendingAutoplayTrackId && pendingAutoplayTrackId === currentTrackId) {
+          playCurrent();
+        }
+      });
+
+      audio.addEventListener('error', () => {
+        pendingAutoplayTrackId = null;
+        updatePlayPauseButton();
+      });
+
+      audio.addEventListener('play', updatePlayPauseButton);
+      audio.addEventListener('pause', updatePlayPauseButton);
+      audio.addEventListener('ended', () => {
+        nextTrack();
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (isScrubbing) return;
+        const duration = audio.duration || 0;
+        const value = duration > 0 ? audio.currentTime / duration : 0;
+        progress.value = String(value);
+        elapsedTime.textContent = formatTime(audio.currentTime);
+        totalTime.textContent = formatTime(duration);
+      });
+
+      progress.addEventListener('input', () => {
+        isScrubbing = true;
+        const duration = audio.duration || 0;
+        elapsedTime.textContent = formatTime(Number(progress.value) * duration);
+        totalTime.textContent = formatTime(duration);
+      });
+
+      progress.addEventListener('change', () => {
+        const duration = audio.duration || 0;
+        if (duration > 0) {
+          audio.currentTime = Number(progress.value) * duration;
+        }
+        isScrubbing = false;
+      });
+
+      audio.addEventListener('loadedmetadata', () => {
+        progress.value = '0';
+        elapsedTime.textContent = '0:00';
+        totalTime.textContent = formatTime(audio.duration || 0);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.target && ['INPUT', 'TEXTAREA'].includes(event.target.tagName)) return;
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          nextTrack();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          previousOrRestart();
+        } else if (event.key === ' ') {
+          event.preventDefault();
+          if (audio.paused) {
+            playCurrent();
+          } else {
+            audio.pause();
+          }
+        }
+      });
+
+      hydrateSingleArtwork();
+      loadTrack(0, true);
+      updatePlayPauseButton();
+    })();
+  </script>
+</body>
+</html>
